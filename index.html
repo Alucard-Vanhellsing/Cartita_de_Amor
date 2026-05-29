@@ -1,0 +1,282 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Ejercicios Matemáticos ✨</title>
+
+<link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>➕</text></svg>">
+
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Amatic+SC:wght@400;700&display=swap');
+
+:root {
+    --text-color: #fff;
+}
+
+body {
+    margin: 0;
+    overflow: hidden;
+    font-family: 'Amatic SC', cursive;
+    color: var(--text-color);
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    height: 100vh;
+    background: linear-gradient(to bottom, #050714 0%, #0c1536 50%, #172a53 100%);
+}
+
+canvas {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+}
+
+.message-container {
+    position: absolute;
+    top: 30%;
+    left: 50%;
+    transform: translate(-50%, -15%);
+    text-align: center;
+    width: 100%;
+    pointer-events: none;
+}
+
+.message {
+    font-size: 120px;
+    font-weight: 700;
+    opacity: 0;
+    animation: textFadeIn 3s ease-out forwards;
+    text-shadow: 0 0 15px rgba(255,255,255,0.8);
+}
+
+@keyframes textFadeIn {
+    from { opacity: 0; transform: translateY(30px); }
+    to { opacity: 1; transform: translateY(0); }
+}
+
+/* BOTÓN */
+.open-math-btn {
+    position: absolute;
+    bottom: 80px;
+    padding: 12px 35px;
+    font-size: 1.7rem;
+    font-family: 'Amatic SC', cursive;
+    border: none;
+    border-radius: 30px;
+    background: rgba(255, 255, 255, 0.9);
+    color: #333;
+    cursor: pointer;
+    z-index: 3;
+    transition: 0.3s;
+}
+
+.open-math-btn:hover {
+    transform: scale(1.1);
+    box-shadow: 0 0 20px rgba(255,255,255,0.9);
+}
+
+/* VENTANA */
+.math-overlay {
+    position: fixed;
+    inset: 0;
+    background: rgba(0,0,0,0.75);
+    display: none;
+    justify-content: center;
+    align-items: center;
+    z-index: 10;
+}
+
+.math-box {
+    background: #fffaf0;
+    color: #333;
+    width: 90%;
+    max-width: 550px;
+    padding: 35px;
+    border-radius: 20px;
+    text-align: center;
+    animation: popIn 0.5s ease;
+    position: relative;
+    box-shadow: 0 0 25px rgba(255,255,255,0.7);
+}
+
+.close-math {
+    position: absolute;
+    top: 12px;
+    right: 18px;
+    font-size: 1.6rem;
+    cursor: pointer;
+}
+
+.exercise {
+    margin: 20px 0;
+    font-size: 2rem;
+}
+
+input {
+    padding: 10px;
+    font-size: 1.3rem;
+    width: 100px;
+    text-align: center;
+    border-radius: 10px;
+    border: 2px solid #ccc;
+}
+
+button.check-btn {
+    margin-top: 20px;
+    padding: 10px 25px;
+    font-size: 1.3rem;
+    border: none;
+    border-radius: 15px;
+    background: #4CAF50;
+    color: white;
+    cursor: pointer;
+    transition: 0.3s;
+}
+
+button.check-btn:hover {
+    transform: scale(1.05);
+}
+
+.result {
+    margin-top: 20px;
+    font-size: 1.6rem;
+    font-weight: bold;
+}
+
+@keyframes popIn {
+    from { transform: scale(0.6); opacity: 0; }
+    to { transform: scale(1); opacity: 1; }
+}
+</style>
+</head>
+
+<body>
+
+<canvas id="starrySky"></canvas>
+
+<div class="message-container">
+    <div class="message">Tengo un pequeño regalo para ti… 
+    <p></p>es una forma de decirte que pensé en ti, 
+    <p></p>en tu sonrisa y en lo feliz que me hace verte feliz. 💖 💕</div>
+</div>
+
+<button id="openMathBtn" class="open-math-btn">💖 💕 Abre tu cartita 💖 💕</button>
+
+<div id="mathOverlay" class="math-overlay">
+    <div class="math-box">
+        <span class="close-math" id="closeMath">✖</span>
+
+        <h2>Ejercicios de Matemáticas 📚</h2>
+
+        <div class="exercise">
+            8 + 5 = 
+            <input type="number" id="q1">
+        </div>
+
+        <div class="exercise">
+            15 - 7 = 
+            <input type="number" id="q2">
+        </div>
+
+        <div class="exercise">
+            6 × 4 = 
+            <input type="number" id="q3">
+        </div>
+
+        <div class="exercise">
+            20 ÷ 5 = 
+            <input type="number" id="q4">
+        </div>
+
+        <button class="check-btn" onclick="checkAnswers()">
+            Revisar respuestas
+        </button>
+
+        <div class="result" id="result"></div>
+
+    </div>
+</div>
+
+<script>
+const canvas = document.getElementById('starrySky');
+const ctx = canvas.getContext('2d');
+
+function resizeCanvas() {
+    canvas.width = window.innerWidth;
+    canvas.height = window.innerHeight;
+}
+resizeCanvas();
+
+const stars = [];
+
+class Star {
+    constructor() {
+        this.x = Math.random() * canvas.width;
+        this.y = Math.random() * canvas.height;
+        this.size = Math.random() * 1.5 + 0.5;
+        this.alpha = Math.random();
+    }
+
+    draw() {
+        ctx.beginPath();
+        ctx.arc(this.x, this.y, this.size, 0, Math.PI * 2);
+        ctx.fillStyle = `rgba(220,230,255,${this.alpha})`;
+        ctx.fill();
+    }
+}
+
+for (let i = 0; i < 400; i++) {
+    stars.push(new Star());
+}
+
+function animate() {
+    ctx.fillStyle = 'rgba(5, 7, 20, 0.2)';
+    ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+    stars.forEach(s => s.draw());
+
+    requestAnimationFrame(animate);
+}
+
+animate();
+
+/* ABRIR Y CERRAR */
+const openMathBtn = document.getElementById("openMathBtn");
+const mathOverlay = document.getElementById("mathOverlay");
+const closeMath = document.getElementById("closeMath");
+
+openMathBtn.onclick = () => {
+    mathOverlay.style.display = "flex";
+};
+
+closeMath.onclick = () => {
+    mathOverlay.style.display = "none";
+};
+
+/* VALIDAR RESPUESTAS */
+function checkAnswers() {
+
+    let score = 0;
+
+    if (document.getElementById("q1").value == 13) score++;
+    if (document.getElementById("q2").value == 8) score++;
+    if (document.getElementById("q3").value == 24) score++;
+    if (document.getElementById("q4").value == 4) score++;
+
+    const result = document.getElementById("result");
+
+    if(score === 4){
+        result.innerHTML = "🎉 ¡Perfecto! Todas correctas.";
+    } else {
+        result.innerHTML = "⭐ Obtuviste " + score + " de 4 correctas.";
+    }
+}
+
+window.addEventListener('resize', resizeCanvas);
+</script>
+
+</body>
+</html>
